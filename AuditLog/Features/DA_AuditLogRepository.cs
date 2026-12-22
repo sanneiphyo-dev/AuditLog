@@ -1,6 +1,6 @@
-using AuditLog.Models.AuditLog;
+using AuditLog.Models;
 
-namespace AuditLog.Features.AuditLog;
+namespace AuditLog.Features;
 
 public class DA_AuditLogRepository
 {

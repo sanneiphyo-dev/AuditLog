@@ -2,9 +2,6 @@
 
 **Audit Log** ဆိုတာ system ထဲမှာ **ဘယ်သူက၊ ဘယ်အချိန်၊ ဘာလုပ်ခဲ့လဲ၊ ဘာပြောင်းသွားလဲ (Before → After)** ဆိုတာကို မှတ်တမ်းတင်ထားတဲ့ log ဖြစ်ပါတယ်။
 
-## Mediator Pattern
-Mediator Pattern ဆိုတာ Object တွေ တစ်ခုနဲ့တစ်ခု တိုက်ရိုက် မဆက်သွယ်ဘဲ အလယ်က ကြားခံ (Mediator) တစ်ခုကနေတစ်ဆင့်သာ ဆက်သွယ်စေတဲ့ Design Pattern တစ်ခု ဖြစ်ပါတယ်။
-
 ## DB Log vs Text Log
 
 | အမျိုးအစား | ဘယ်လိုသိမ်းလဲ | အားသာချက် | အသုံးများတဲ့နေရာ |
@@ -14,20 +11,19 @@ Mediator Pattern ဆိုတာ Object တွေ တစ်ခုနဲ့တစ
 
 > **ရိုးရိုးရှင်းရှင်း မှတ်ရန်** — "ဘာ Error တက်လဲ" ကြည့်ချင်ရင် **Text Log** သုံးပါ။ "ဘယ်သူ ဘာလုပ်သွားလဲ" ပြန်စစ်ချင်ရင် **DB Log (Audit Log)** သုံးပါ။ (ဒီ sample မှာတော့ စမ်းရလွယ်အောင် database အစား memory ထဲမှာပဲ သိမ်းပြထားပါတယ်။)
 
-## အလုပ်လုပ်ပုံ (Flow)
+## MediatR အလုပ်လုပ်ပုံ
 
 ```mermaid
 flowchart LR
-    A[Program.cs] --> B[BL_TransferService]
-    B -->|Publish Event| C[MediatR]
-    C -->|Notify| D[BL_AuditLogEventHandler]
-    D -->|SaveAuditLog| E[DA_AuditLogRepository]
+    A[BL_TransferService] -->|mediator.Publish| B[MediatR]
+    B -->|Notify| C[BL_TransferAuditEventHandler]
+    C -->|SaveAuditLog| D[DA_AuditLogRepository]
 ```
 
-1. `BL_TransferService` က `TransferMoneyAsync` လုပ်ပြီး event publish လုပ်တယ်။
-2. `MediatR` က သက်ဆိုင်ရာ Handler (`BL_AuditLogEventHandler.cs`) ကို ခေါ်ပေးတယ်။
-3. Handler က `AuditLogRecord` ကို `SaveAuditLog(...)` နဲ့ `DA_AuditLogRepository` ထဲ သိမ်းတယ်။
-4. `Program.cs` က `GetAllAuditLogs()` နဲ့ log အားလုံးကို ထုတ်ပြတယ်။
+1. `AddMediatR(...)` — Project ထဲက `INotificationHandler<T>` တွေကို အလိုအလျောက် register လုပ်တယ်။
+2. `INotification` — ပို့မယ့် **Event** (`TransferAuditEvent`)။
+3. `mediator.Publish(...)` — `BL_TransferService` က event ပို့လိုက်ရုံပဲ၊ handler ကို တိုက်ရိုက် မသိပါဘူး။
+4. `INotificationHandler<TransferAuditEvent>` — MediatR က `Handle(...)` ကို အလိုအလျောက် ခေါ်ပြီး `SaveAuditLog(...)` နဲ့ သိမ်းပေးတယ်။
 
 ## Folder Structure
 
@@ -35,15 +31,12 @@ flowchart LR
 AuditLog/
 ├── Program.cs
 ├── Features/
-│   ├── AuditLog/
-│   │   ├── BL_AuditLogEventHandler.cs   (Handle audit events)
-│   │   └── DA_AuditLogRepository.cs     (SaveAuditLog & GetAllAuditLogs)
-│   └── Transfer/
-│       └── BL_TransferService.cs        (TransferMoneyAsync)
+│   ├── BL_TransferService.cs
+│   ├── BL_TransferAuditEventHandler.cs
+│   └── DA_AuditLogRepository.cs
 └── Models/
-    └── AuditLog/
-        ├── AuditLogRecord.cs            (Audit log data model)
-        └── AuditLogEvents.cs            (TransferAuditEvent)
+    ├── AuditLogRecord.cs
+    └── TransferAuditEvent.cs
 ```
 
 ## Run

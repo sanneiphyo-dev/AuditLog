@@ -1,5 +1,4 @@
-﻿using AuditLog.Features.AuditLog;
-using AuditLog.Features.Transfer;
+﻿using AuditLog.Features;
 using Microsoft.Extensions.DependencyInjection;
 
 var sp = new ServiceCollection()

@@ -1,7 +1,7 @@
-using AuditLog.Models.AuditLog;
+using AuditLog.Models;
 using MediatR;
 
-namespace AuditLog.Features.Transfer;
+namespace AuditLog.Features;
 
 public class BL_TransferService(IMediator mediator)
 {

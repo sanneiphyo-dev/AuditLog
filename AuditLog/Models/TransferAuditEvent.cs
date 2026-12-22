@@ -1,6 +1,6 @@
 using MediatR;
 
-namespace AuditLog.Models.AuditLog;
+namespace AuditLog.Models;
 
 public class TransferAuditEvent : INotification
 {

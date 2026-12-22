@@ -1,22 +1,19 @@
 using System.Text.Json;
-using AuditLog.Models.AuditLog;
+using AuditLog.Models;
 using MediatR;
 
-namespace AuditLog.Features.AuditLog;
+namespace AuditLog.Features;
 
 public class BL_TransferAuditEventHandler(DA_AuditLogRepository auditRepo)
     : INotificationHandler<TransferAuditEvent>
 {
     public Task Handle(TransferAuditEvent e, CancellationToken ct)
     {
-        var json = JsonSerializer.Serialize(new { Balance = new { Before = e.OldBalance, After = e.NewBalance } });
         auditRepo.SaveAuditLog(new AuditLogRecord
         {
-            Actor = e.FromUser,
             Action = "TRANSFER",
-            Target = e.ToUser,
             Message = $"{e.FromUser} sent {e.Amount:N0} kyats to {e.ToUser}",
-            ChangesJson = json
+            ChangesJson = JsonSerializer.Serialize(new { Before = e.OldBalance, After = e.NewBalance })
         });
         return Task.CompletedTask;
     }
