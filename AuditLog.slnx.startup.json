@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "mode": "single",
+  "single": "AuditLog/AuditLog.csproj",
+  "projects": [
+    {
+      "project": "AuditLog/AuditLog.csproj",
+      "action": "debug",
+      "framework": "net10.0",
+      "profile": "",
+      "openBrowser": false
+    }
+  ]
+}
