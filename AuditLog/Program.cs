@@ -4,15 +4,14 @@ using Microsoft.Extensions.DependencyInjection;
 
 var sp = new ServiceCollection()
     .AddMediatR(c => c.RegisterServicesFromAssemblyContaining<Program>())
-    .AddSingleton<DA_AuditLog>()
-    .AddSingleton<BL_Transfer>()
+    .AddSingleton<DA_AuditLogRepository>()
+    .AddSingleton<BL_TransferService>()
     .BuildServiceProvider();
 
-var transfer = sp.GetRequiredService<BL_Transfer>();
-var auditDb = sp.GetRequiredService<DA_AuditLog>();
+var transferService = sp.GetRequiredService<BL_TransferService>();
+var auditRepo = sp.GetRequiredService<DA_AuditLogRepository>();
 
-await transfer.TransferAsync("userA", "userB", 100);
-await transfer.UpdateLimitAsync("userA", 1_000, 5_000);
+await transferService.TransferMoneyAsync("userA", "userB", 100);
 
-foreach (var log in auditDb.GetAll())
+foreach (var log in auditRepo.GetAllAuditLogs())
     Console.WriteLine($"[{log.Id}] {log.Action} | {log.Message}\n    {log.ChangesJson}");

@@ -2,6 +2,9 @@
 
 **Audit Log** ဆိုတာ system ထဲမှာ **ဘယ်သူက၊ ဘယ်အချိန်၊ ဘာလုပ်ခဲ့လဲ၊ ဘာပြောင်းသွားလဲ (Before → After)** ဆိုတာကို မှတ်တမ်းတင်ထားတဲ့ log ဖြစ်ပါတယ်။
 
+## Mediator Pattern
+Mediator Pattern ဆိုတာ Object တွေ တစ်ခုနဲ့တစ်ခု တိုက်ရိုက် မဆက်သွယ်ဘဲ အလယ်က ကြားခံ (Mediator) တစ်ခုကနေတစ်ဆင့်သာ ဆက်သွယ်စေတဲ့ Design Pattern တစ်ခု ဖြစ်ပါတယ်။
+
 ## DB Log vs Text Log
 
 | အမျိုးအစား | ဘယ်လိုသိမ်းလဲ | အားသာချက် | အသုံးများတဲ့နေရာ |
@@ -15,16 +18,16 @@
 
 ```mermaid
 flowchart LR
-    A[Program.cs] --> B[BL_Transfer]
+    A[Program.cs] --> B[BL_TransferService]
     B -->|Publish Event| C[MediatR]
-    C -->|Notify| D[BL_AuditLog Handler]
-    D -->|Save| E[DA_AuditLog]
+    C -->|Notify| D[BL_AuditLogEventHandler]
+    D -->|SaveAuditLog| E[DA_AuditLogRepository]
 ```
 
-1. `BL_Transfer` က action လုပ်ပြီး event publish လုပ်တယ်။
-2. `MediatR` က သက်ဆိုင်ရာ Handler (`BL_AuditLog.cs`) ကို ခေါ်ပေးတယ်။
-3. Handler က `AuditRecord` ကို `DA_AuditLog` ထဲ သိမ်းတယ်။
-4. `Program.cs` က သိမ်းထားတဲ့ log တွေကို ထုတ်ပြတယ်။
+1. `BL_TransferService` က `TransferMoneyAsync` လုပ်ပြီး event publish လုပ်တယ်။
+2. `MediatR` က သက်ဆိုင်ရာ Handler (`BL_AuditLogEventHandler.cs`) ကို ခေါ်ပေးတယ်။
+3. Handler က `AuditLogRecord` ကို `SaveAuditLog(...)` နဲ့ `DA_AuditLogRepository` ထဲ သိမ်းတယ်။
+4. `Program.cs` က `GetAllAuditLogs()` နဲ့ log အားလုံးကို ထုတ်ပြတယ်။
 
 ## Folder Structure
 
@@ -33,14 +36,14 @@ AuditLog/
 ├── Program.cs
 ├── Features/
 │   ├── AuditLog/
-│   │   ├── BL_AuditLog.cs     (MediatR Handlers)
-│   │   └── DA_AuditLog.cs     (Save & GetAll)
+│   │   ├── BL_AuditLogEventHandler.cs   (Handle audit events)
+│   │   └── DA_AuditLogRepository.cs     (SaveAuditLog & GetAllAuditLogs)
 │   └── Transfer/
-│       └── BL_Transfer.cs     (Business Logic + Event Publish)
+│       └── BL_TransferService.cs        (TransferMoneyAsync)
 └── Models/
     └── AuditLog/
-        ├── AuditRecord.cs     (Audit Log Model)
-        └── AuditEvents.cs     (TransferEvent, LimitEvent)
+        ├── AuditLogRecord.cs            (Audit log data model)
+        └── AuditLogEvents.cs            (TransferAuditEvent)
 ```
 
 ## Run
